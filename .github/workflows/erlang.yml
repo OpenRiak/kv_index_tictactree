@@ -19,17 +19,20 @@ jobs:
       fail-fast: false
       matrix:
         otp: [26, 28]
-        os: [ubuntu-24.04]
+        os: [ubuntu-latest]
 
     steps:
-    - uses: actions/checkout@v7
-    - name: Install Erlang/OTP
-      uses: erlef/setup-beam@v1
-      with:
-        otp-version: ${{ matrix.otp }}
-    - name: Compile
-      run: ./rebar3 compile
-    - name: Check format
-      run: ./rebar3 fmt --check
-    - name: Run tests
-      run: ./rebar3 do xref, dialyzer, eunit, ct
+
+      - uses: actions/checkout@v7
+      - name: Install Erlang/OTP
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: ${{ matrix.otp }}
+      - name: Download rebar3 from mother app
+        run: wget https://github.com/OpenRiak/riak/raw/refs/heads/openriak-3.6/rebar3 && chmod +x rebar3
+      - name: Compile
+        run: ./rebar3 compile
+      - name: Check format
+        run: ./rebar3 fmt --check
+      - name: Run tests
+        run: ./rebar3 do xref, dialyzer, eunit, ct
