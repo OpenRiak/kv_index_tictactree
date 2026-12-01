@@ -528,17 +528,19 @@ alterhash_fun(Key, {CurrentHash, OldHash}) when
 
 setup_savedcaches(RootPath) ->
     Tree0 = leveled_tictac:new_tree(test),
+    ExtractFun = fun({K}, {V}) when is_binary(K), is_binary(V) -> {K, V} end,
+
     Tree1 = leveled_tictac:add_kv(
         Tree0,
         {<<"K1">>},
         {<<"V1">>},
-        fun({K}, {V}) -> {K, V} end
+        ExtractFun
     ),
     Tree2 = leveled_tictac:add_kv(
         Tree1,
         {<<"K2">>},
         {<<"V2">>},
-        fun({K}, {V}) -> {K, V} end
+        ExtractFun
     ),
     ok = save_to_disk(RootPath, 1, Tree1),
     ok = save_to_disk(RootPath, 2, Tree2),
@@ -712,7 +714,7 @@ simple_test() ->
                 TreeAcc,
                 K,
                 H,
-                fun(Key, Value) ->
+                fun(Key, Value) when is_binary(Key), is_integer(Value) ->
                     {Key, {is_hash, Value}}
                 end
             )
@@ -758,7 +760,9 @@ replace_test() ->
                 TreeAcc,
                 K,
                 H,
-                fun(Key, Value) -> {Key, {is_hash, Value}} end
+                fun(Key, Value) when is_binary(Key), is_integer(Value) ->
+                    {Key, {is_hash, Value}}
+                end
             )
         end,
     CompareTree =

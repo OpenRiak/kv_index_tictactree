@@ -1,5 +1,9 @@
 -module(fold_SUITE).
+
 -include_lib("common_test/include/ct.hrl").
+
+-eqwalizer(ignore).
+
 -export([all/0, init_per_suite/1, end_per_suite/1]).
 -export([
     aae_fold_keyorder/1,

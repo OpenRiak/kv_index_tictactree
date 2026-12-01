@@ -4,6 +4,8 @@
 
 -module(mock_kv_vnode).
 
+-eqwalizer(ignore).
+
 -behaviour(gen_server).
 
 -export([
