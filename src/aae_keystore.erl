@@ -581,6 +581,16 @@ loading({call, From}, ping, _State) ->
 loading({call, From}, current_status, State) ->
     {keep_state_and_data, [{reply, From, {loading, State#state.current_guid}}]};
 
+loading({call, From}, startup_metadata,
+    State = #state{
+        store_type = StoreType, load_store = LoadStore
+    }
+) when ?IS_PARALLEL(StoreType), is_pid(LoadStore) ->
+    IsEmpty = is_empty(StoreType, State#state.store),
+    {keep_state_and_data, [{reply, From, {State#state.last_rebuild, IsEmpty}}]};
+loading({call, From}, startup_metadata, State) ->
+    {keep_state_and_data, [{reply, From, {State#state.last_rebuild, false}}]};
+
 loading(
     {call, From},
     {mload, ObjectSpecs},
